@@ -22,4 +22,4 @@ foreach ($item in $artifacts) {
 }
 dotnet publish src/Switch.csproj -c Release -o Switch
 if ($LASTEXITCODE) { throw 'Compilation failed' }
-Write-Output 'Run Switch\Switch.exe'
+Write-Output 'Run Switch\Switch.DropsLab.exe'

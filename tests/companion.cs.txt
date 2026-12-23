@@ -1,0 +1,47 @@
+using Microsoft.Web.WebView2.WinForms;
+namespace Switch;
+sealed partial class Window {
+    bool probing;
+    async Task CheckControls(){
+        if(probing)return;
+        probing=true;
+        try{
+            var core=ui.CoreWebView2;
+            var native=feeds[0];
+            await core.ExecuteScriptAsync("$('drops').click();$('watchTwitch').click()");
+            await Task.Delay(1000);
+            if(companion==null)throw new Exception("No window");
+            var player=companion.Controls.OfType<WebView2>().Single();
+            for(int tries=0;tries<25;tries++){
+                if(player.CoreWebView2!=null && player.Source?.Host=="www.twitch.tv")break;
+                await Task.Delay(300);
+            }
+            if(player.CoreWebView2?.IsMuted!=true)throw new Exception("Could not confirm muted player");
+            if(TwitchPages.Allowed("https://www.twitch.tv.invalid")||TwitchPages.Allowed("http://www.twitch.tv/"))throw new Exception("Invalid navigation allowed");
+            Log("Muted Twitch view "+player.Source?.Host);
+            double previous=0;
+            bool playing=false;
+            for(int i=0;i<15;i++){
+                await Task.Delay(1400);
+                var state=await player.CoreWebView2.ExecuteScriptAsync("document.querySelector('video')?.currentTime || 0");
+                if(!double.TryParse(state,System.Globalization.CultureInfo.InvariantCulture,out double time))continue;
+                if(time>previous+0.5 && previous>0){playing=true;break;}
+                previous=time;
+            }
+            Log("Twitch video advancing: "+playing);
+            await core.ExecuteScriptAsync("$('drops').click();$('inventory').click()");
+            await Task.Delay(3500);
+            if(account==null||account.IsDisposed||companion==null||companion.IsDisposed)throw new Exception("Inventory replaced channel");
+            var info=account.Controls.OfType<WebView2>().Single();
+            if(info.Source?.Host!="www.twitch.tv")throw new Exception("No inventory page");
+            Log("Inventory opened with same profile: "+(player.CoreWebView2.Profile.ProfilePath==info.CoreWebView2.Profile.ProfilePath));
+            if(player.CoreWebView2.Profile.ProfilePath!=info.CoreWebView2.Profile.ProfilePath)throw new Exception("Separate account profiles");
+            if(native?.Ready!=true || native!=feeds[0])throw new Exception("Primary player disrupted");
+            await core.ExecuteScriptAsync("$('stop').click()");
+            await Task.Delay(500);
+            if(companion!=null || primary!="")throw new Exception("Companion still running");
+            Log("PASS companion isolation, inventory and cleanup"+(playing?" with playback":" without confirmed playback"));
+        }catch(Exception ex){Log("FAIL "+ex.Message);}
+        finally{Close();}
+    }
+}

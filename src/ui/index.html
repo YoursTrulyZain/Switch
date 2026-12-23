@@ -11,7 +11,7 @@
 <button id="forward" aria-label="More saved channels" hidden>›</button>
 </div>
 <button id="save" title="Save or remove this channel">☆ Save</button>
-<button id="pin" title="Always on top">Pin</button>
+<button id="drops" title="Twitch sign-in, Drops and chat" aria-haspopup="dialog">Drops</button><button id="pin" title="Always on top">Pin</button>
 <button id="toggle">Chat</button></header>
 <main>
 <section>
@@ -79,4 +79,18 @@
 <label class="check"><input type="checkbox" id="warm" checked>Keep Twitch and linked backups playing</label>
 <p>Green means live, red means offline or missing. A dashed ring marks an unconfirmed name match. Amber means the check failed. Backups use extra data.</p><p id="error"></p>
 <button class="accent">Save &amp; watch</button> <button type="button" id="cancel">Cancel</button></form></dialog>
-<script src="chat.js"></script><script src="app.js"></script><script src="settings.js"></script></body></html>
+<dialog id="twitchPanel" aria-labelledby="dropsTitle">
+<div class="twitchHead"><h2 id="dropsTitle">Twitch Drops</h2><button id="closeTwitch" aria-label="Close">✕</button></div>
+<p id="dropsContext"></p>
+<div class="twitchButtons">
+<button id="signInTwitch">Sign in on Twitch</button>
+<button id="campaigns">Find campaigns</button>
+<button class="accent" id="watchTwitch">Watch alongside Switch</button>
+<button id="stopTwitch" hidden>Close companion</button>
+<button id="inventory">Check inventory</button>
+<button id="twitchChat">Chat &amp; points</button>
+</div>
+<p id="dropsHint"></p>
+<label class="check"><input type="checkbox" id="useBrowser">Use my browser instead</label>
+<small id="dropsScope"></small>
+</dialog><script src="chat.js"></script><script src="app.js"></script><script src="settings.js"></script><script src="drops.js"></script></body></html>

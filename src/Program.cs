@@ -22,7 +22,7 @@ sealed partial class Window : Form {
     readonly PlaybackSettings settings=new();
     readonly System.Windows.Forms.Timer timer=new(){Interval=200};
     readonly string tools=Path.Combine(AppContext.BaseDirectory,"deps");
-    readonly string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SwitchPlayer");
+    readonly string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SwitchDropsLab");
     readonly string[] args;
     readonly Dictionary<string,string> ids=new();
     readonly string[] platforms=["Twitch","YouTube","Kick"];
@@ -43,9 +43,9 @@ sealed partial class Window : Form {
     readonly HashSet<string> checkedSources=new();
     public Window(string[] args){
         this.args=args;
-        if(Test)home=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","cache","SwitchTestProfile"));
+        if(Test)home=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","cache","SwitchDropsTestProfile"));
         
-        Text="Switch";
+        Text="Switch • Drops Lab";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         MinimumSize=new Size(850,540);
         Size=new Size(1370,825);
@@ -123,7 +123,7 @@ sealed partial class Window : Form {
                     links[p]=id;
                 }
                 if(links[selected]=="")return;
-                Stop();
+                Stop(keepChannel:links["Twitch"]);
                 session=m.GetProperty("session").GetInt32();
                 foreach(var pair in links)ids[pair.Key]=pair.Value;
                 primary=selected;
@@ -141,6 +141,7 @@ sealed partial class Window : Form {
                     _=Discover(links,discovery.Token);
                 }
                 break;
+            case "twitch":OpenTwitch(m);break;
             case "stop":Stop();break;
             case "audio":
                 settings.Audio(Math.Clamp(m.GetProperty("gain").GetInt32(),-32,32),m.GetProperty("mono").GetBoolean(),m.GetProperty("normalize").GetBoolean(),feeds);
@@ -196,7 +197,8 @@ sealed partial class Window : Form {
         if(i==current){video.Visible=false;current=-1;}
         feeds[i]?.Dispose();feeds[i]=null;
     }
-    void Stop(){
+    void Stop(string keepChannel=""){
+        if(keepChannel=="" || companion?.Channel!=keepChannel)CloseCompanion();
         discovery?.Cancel();
         discovery?.Dispose();
         discovery=null;

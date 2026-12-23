@@ -11,7 +11,7 @@ Set-Content "$profile/site/index.html" '<!doctype html><title>Switch filter test
 dotnet build "$stage/Switch.csproj" -p:NuGetAudit=false --ignore-failed-sources
 if($LASTEXITCODE){throw 'Could not build shield test'}
 foreach($mode in 'first','persist','legacy'){
-    $process = Start-Process -FilePath "$stage/bin/Debug/net10.0-windows/Switch.exe" -ArgumentList @("`"$profile`"",$mode) -WindowStyle Hidden -PassThru
+    $process = Start-Process -FilePath "$stage/bin/Debug/net10.0-windows/Switch.DropsLab.exe" -ArgumentList @("`"$profile`"",$mode) -WindowStyle Hidden -PassThru
     if(!$process.WaitForExit(30000)){throw "Timeout in $mode"}
     Get-Content "$profile/$mode.log"
     if($process.ExitCode){throw "Shield test failed in $mode"}

@@ -127,3 +127,13 @@ footer button,footer select{padding:0 10px;min-width:34px;height:34px;justify-co
  #settings .tabs button{padding:8px 3px}
  #channel{font-size:13px}
 }
+#twitchPanel{width:min(465px,92vw);color:inherit;max-height:90vh}
+.twitchHead{display:flex;align-items:center}
+#twitchPanel .twitchButtons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#twitchPanel .twitchButtons button{justify-content:center}
+#watchTwitch,#stopTwitch{grid-column:span 2}
+#twitchPanel :disabled{opacity:.5;cursor:default}
+#dropsContext{color:var(--accent);overflow-wrap:anywhere}
+#dropsScope{display:block;color:#bcb9cb;line-height:1.55}
+#twitchPanel .check{margin-top:18px}
+@media(max-width:965px){#search{flex-basis:230px}header{gap:5px;padding:10px}#rail{margin:0}}

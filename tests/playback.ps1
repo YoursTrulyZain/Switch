@@ -3,7 +3,7 @@ Set-Location (Split-Path $PSScriptRoot)
 if(!(Test-Path cache/pattern.ts)){throw 'Run tests/check.ps1 first to generate media.'}
 foreach($test in '--controls-test','--end-test'){
     $count=if(Test-Path Switch/test.log){(Get-Content Switch/test.log).Count}else{0}
-    $p=Start-Process -WindowStyle Hidden -FilePath .\Switch\Switch.exe -ArgumentList $test -PassThru
+    $p=Start-Process -WindowStyle Hidden -FilePath .\Switch\Switch.DropsLab.exe -ArgumentList $test -PassThru
     $children=@()
     $deadline=[DateTime]::UtcNow.AddSeconds(65)
     while(!$p.HasExited -and [DateTime]::UtcNow -lt $deadline){

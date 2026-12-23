@@ -1,6 +1,24 @@
-# Switch for Windows 11 x64
+# Switch Drops Lab for Windows 11 x64
 
-Open **Switch/Switch.exe** with its adjacent folders intact. This is a portable .NET 10 Windows Desktop app using Microsoft Edge WebView2 for a local interface. The video is rendered separately by embedded mpv. No developer keys or sign-in are needed.
+This experimental build has its own executable, favorites, settings and WebView2 profile. The original Switch installation is independent.
+
+## Test Twitch Drops
+
+1. Check [Twitch's campaign list](https://www.twitch.tv/drops/campaigns) and choose an eligible live channel. Open it in Switch. Complete any game-account linking in your regular browser.
+2. Select **Drops → Sign in on Twitch**. Sign in directly on Twitch, then close that window. Use **Check inventory** to note your current progress.
+3. Select **Drops → Watch alongside Switch**. Confirm the muted Twitch window is signed in and playing the same channel. Press Play if needed. Leave it playing while you watch in Switch. On a second monitor the window opens there automatically.
+4. Select **Inventory** again after several minutes. Twitch determines credit. Check [Twitch's Drops guide](https://help.twitch.tv/s/article/mission-based-drops?language=en_US) for campaign eligibility. Only Twitch's page can report viewing here. Switch does not submit watch time.
+5. If sign-in or progress fails, enable **Use my browser instead** in Drops. Sign in there and choose **Watch in my browser**. Mute the tab if needed. Use the same browser for inventory and chat. Close browser tabs manually when finished.
+
+**Chat & points** opens Twitch's own chat. You can also use chat on the full channel page. The built-in Switch chat remains read-only. The Twitch windows share a persistent session under %LOCALAPPDATA%\SwitchDropsLab\TwitchAccount. Sign out through Twitch to end that session. Your normal browser has a separate session.
+
+The companion adds network and decoding load and may show ads in its own window. Switch's existing playback filters still apply to the main view. Stopping playback or changing to a different channel closes the in-app companion. You can also select **Close companion**. The companion is opt-in. The lab's WebView2 is experimental and signed-in credit is unverified.
+
+After building, run `./tests/companion.ps1 -Channel <live_channel>` with a live channel name for a signed-out playback check. It uses a separate test profile and a generated native stream. Run `node tests/player.cjs` with Playwright and Edge installed to check the dialog and playback controls.
+
+## Main player
+
+Open **Switch/Switch.DropsLab.exe** with its adjacent folders intact. This is a portable .NET 10 Windows Desktop app using Microsoft Edge WebView2 for a local interface. The video is rendered separately by embedded mpv. No developer keys or sign-in are needed.
 
 ## Watch
 
@@ -12,7 +30,7 @@ Open **Switch/Switch.exe** with its adjacent folders intact. This is a portable 
 - Switch checks public live status every 90 seconds while watching. This sends the channel identifiers to the platforms even when warm backups are disabled. Public endpoints can change or be rate limited. Switch cannot verify that two broadcasts show identical content. Shortened links and accounts with different handles and no direct profile link may require manual setup.
 - The highlighted button is the preferred platform. The bottom bar shows the current source. Only one linked backup runs at once. Click a platform to select it manually. Manual selection and quality changes reopen playback.
 - Space or K pauses, M mutes, ↑ and ↓ change volume, C toggles chat, F toggles fullscreen and Ctrl K focuses search. Escape closes the settings panel first, then exits fullscreen. The control bar stays visible in fullscreen. Pin keeps the window above others.
-- Chat stays with the linked Twitch channel. Aa changes text size and Time adds timestamps to subsequent messages. The viewer loads global and channel emotes from 7TV, BetterTTV and FrankerFaceZ, plus Twitch emotes in tagged messages. Provider failures leave text. No login, message sending, points, Drops attribution, badges, pronouns or full ReVive feature parity.
+- Chat stays with the linked Twitch channel. Aa changes text size and Time adds timestamps to subsequent messages. The viewer loads global and channel emotes from 7TV, BetterTTV and FrankerFaceZ, plus Twitch emotes in tagged messages. Provider failures leave text. Use the separate Twitch view for account features. This chat lacks badges, pronouns and full ReVive feature parity.
 
 ## Audio, appearance and more
 
@@ -31,9 +49,9 @@ No guarantees of zero ads or stalls. The backup may receive the same ads. Unmark
 
 ## Build and verify
 
-From PowerShell on Windows 11 x64 with the .NET 10 SDK, WebView2 Runtime and Windows tar with 7z support, run `./build.ps1`. It verifies pinned downloads, restores WebView2 and publishes to Switch. Close Switch before rebuilding. The app stores favorites, mappings and volume in its local WebView2 profile under %LOCALAPPDATA%\SwitchPlayer.
+From PowerShell on Windows 11 x64 with the .NET 10 SDK, WebView2 Runtime and Windows tar with 7z support, run `./build.ps1`. It verifies pinned downloads, restores WebView2 and publishes to Switch. Close Switch before rebuilding. The app stores favorites, mappings and volume in its local WebView2 profile under %LOCALAPPDATA%\SwitchDropsLab.
 
-Run `./tests/check.ps1` for playlist classification, a loopback HLS test with marked segments, and a muted handoff test with generated patterns and simulated ad events. This test checks rendered frames saved in cache by mpv. Use `Switch\Switch.exe --live-test CHANNEL` to test a public stream or `Switch\Switch.exe --handoff-test CHANNEL` for a simulated interruption with real feeds. See Switch/test.log. The handoff test injects filter messages and does not prove ad delivery or frame continuity. Test mode logs channel and playback information locally.
+Run `./tests/check.ps1` for playlist classification, a loopback HLS test with marked segments, and a muted handoff test with generated patterns and simulated ad events. This test checks rendered frames saved in cache by mpv. Use `Switch\Switch.DropsLab.exe --live-test CHANNEL` to test a public stream or `Switch\Switch.DropsLab.exe --handoff-test CHANNEL` for a simulated interruption with real feeds. See Switch/test.log. The handoff test injects filter messages and does not prove ad delivery or frame continuity. Test mode logs channel and playback information locally.
 
 After generating clips, run `./tests/playback.ps1` to exercise fullscreen controls and check for surviving players after EOF. Run `./tests/check-audio.ps1` for generated audio measurements and `./tests/shield.ps1` for filtering and extension persistence on isolated WebView2 profiles. The Edge tests in tests/player.cjs and tests/rail.cjs use Playwright. The main app's test modes use cache/SwitchTestProfile and do not write to normal history.
 
@@ -44,4 +62,3 @@ Run `dotnet run --project tests/Discovery.csproj` for discovery parser tests. Ad
 - [Original PurpleTV mirror](https://github.com/NyanArchive/PurpleTV/tree/4f99372ae3e140f46c6fbb6b2ee6a5b31bd725e6/app/monolith/src/main/java/tv/purple/monolith/features/proxy) includes a proxy selector, playlist hooks and network interceptors. Its toolchain also patches Android ad classes. This does not identify the configuration on a particular phone.
 - [ReVive AdVolume](https://github.com/alienware377/PurpleTV-ReVive/blob/c5cd16880239e8aa10660562e1ad58bd7ff3d9b9/xposed/app/src/main/java/tv/purple/xp/AdVolume.kt) lowers ad audio. [Twitch Patched](https://github.com/ryykitty/twitch-patched/tree/96813381fae1149b867aa7e94e64b1fcb561fcc6/extensions/twitch/src/main/java/dev/twitchpatches/extension/ads) contains alternate player sources and backup warmup. No Android code was copied.
 - Playback tools are separate upstream binaries from [Streamlink Windows](https://github.com/streamlink/windows-builds/releases/tag/8.6.3-1), [mpv Windows](https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261210) and [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12). See [Streamlink Twitch plugin](https://github.com/streamlink/streamlink/blob/8.6.3/src/streamlink/plugins/twitch.py) for ad detection. These binaries have their own licenses. This build is for local testing.
-

@@ -10,7 +10,7 @@ foreach ($pair in @('testsrc2=size=640x360:rate=30|pattern','smptebars=size=320x
     if ($LASTEXITCODE) { throw 'Could not generate video' }
 }
 $count = if(Test-Path Switch/test.log){(Get-Content Switch/test.log).Count}else{0}
-$p=Start-Process -WindowStyle Hidden -FilePath .\Switch\Switch.exe -ArgumentList '--fixture-test' -PassThru
+$p=Start-Process -WindowStyle Hidden -FilePath .\Switch\Switch.DropsLab.exe -ArgumentList '--fixture-test' -PassThru
 if (!$p.WaitForExit(65000)) { throw 'Player timeout' }
 $lines=Get-Content Switch/test.log | Select-Object -Skip $count
 $lines
