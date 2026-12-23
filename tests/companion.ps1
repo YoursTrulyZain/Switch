@@ -1,6 +1,6 @@
-# Compile the production windows in a disposable test host. Only this host
-# queries the public, signed-out page for video position. It uses a fresh profile.
-param([ValidatePattern('^[a-zA-Z0-9_]{1,25}$')][string]$Channel='lofigirl')
+# Compile the production windows in a disposable test host. Use a fresh signed-out
+# profile and generated native video instead of any existing Twitch account.
+param([switch]$Background,[ValidatePattern('^[a-zA-Z0-9_]{1,25}$')][string]$Channel='lofigirl')
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $dir=New-Item -ItemType Directory -Path cache/companion-probe -Force
@@ -8,9 +8,15 @@ Copy-Item -Path src/*.cs,src/Switch.csproj,src/Switch.ico,src/uBOL.zip -Destinat
 Copy-Item -Path src/ui -Destination $dir -Recurse -Force
 $program=(Get-Content "$dir/Program.cs" -Raw).Replace('SwitchDropsTestProfile','Probe-'+[guid]::NewGuid()).Replace('Path.Combine(AppContext.BaseDirectory,"deps")','Path.GetFullPath(@"Switch\deps")').Replace('Path.Combine(AppContext.BaseDirectory,"..","cache",i==0?', 'Path.Combine("cache",i==0?')
 Set-Content "$dir/Program.cs" $program
-Copy-Item tests/companion.cs.txt "$dir/ControlsTest.cs"
+if($Background){
+    # Simulate only the local signed-in signal in this disposable test copy.
+    # Check real signed-out detection first. The live page remains signed out.
+    (Get-Content "$dir/Background.cs" -Raw).Replace('loggedOut=signed==false?', 'if(Automatic && current=="watch")signed=true; loggedOut=signed==false?') | Set-Content "$dir/Background.cs"
+    Copy-Item tests/background.cs.txt "$dir/ControlsTest.cs"
+}else{Copy-Item tests/companion.cs.txt "$dir/ControlsTest.cs"}
 dotnet publish "$dir/Switch.csproj" -p:NuGetAudit=false -o "$dir/out" --ignore-failed-sources
 if($LASTEXITCODE){throw "Probe build failed"}
+Set-Content "$dir/out/test.log" ''
 $p=Start-Process "$dir/out/Switch.DropsLab.exe" -WindowStyle Hidden -PassThru -ArgumentList @('--controls-test',$Channel)
 if(!$p.WaitForExit(65000)){throw 'Companion test timeout'}
 $lines=Get-Content "$dir/out/test.log" -Tail 15

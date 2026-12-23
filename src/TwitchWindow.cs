@@ -28,9 +28,8 @@ internal static class TwitchPages
     }
 }
 
-// A separate, visible Twitch session. No Switch scripts, IPC bridge, extensions,
-// credential inspection or access to the native player's stream requests.
-internal sealed class TwitchWindow:Form
+// The Twitch profile has no native message bridge, extensions or access to mpv.
+internal sealed partial class TwitchWindow:Form
 {
     readonly WebView2 site=new(){Dock=DockStyle.Fill,DefaultBackgroundColor=Color.FromArgb(14,14,16)};
     readonly Label status=new(){Dock=DockStyle.Bottom,Height=36,TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(12,0,0,0)};
@@ -62,6 +61,10 @@ internal sealed class TwitchWindow:Form
             bar.Controls.Add(b);
         }
         if(Companion){
+            var hide=new Button();
+            Add("Back to Switch",ReturnToBackground,hide);
+            hide.Visible=false;
+            Load+=(_,_)=>hide.Visible=Automatic;
             Add("Reload channel",()=>Navigate("watch"));
             Add("Unmute Twitch",()=>{
                 var core=site.CoreWebView2;
@@ -84,6 +87,7 @@ internal sealed class TwitchWindow:Form
         Add("Close",Close);
         Text="Switch Drops Lab  •  Twitch"+(channel.Length==0?"":"  /  "+channel);
         status.Text="Opening Twitch…";
+        FormClosed+=(_,_)=>closed.Cancel();
         Shown+=async (_,_)=>await Initialize();
     }
     internal void Navigate(string action){
@@ -128,67 +132,11 @@ internal sealed class TwitchWindow:Form
             sound.Enabled=true;
             ready=true;
             Navigate(current);
+            if(Automatic || !Companion)_=Observe(core);
         }catch(Exception){
-            if(!IsDisposed)status.Text="Twitch view unavailable. Use Open in browser.";
+            if(IsDisposed)return;
+            status.Text="Twitch view unavailable. Use Open in browser.";
+            PlaybackChanged?.Invoke(status.Text);
         }
-    }
-}
-
-
-sealed partial class Window
-{
-    TwitchWindow? account,companion;
-    void CloseCompanion(){
-        if(companion is {IsDisposed:false})companion.Close();
-    }
-    void OpenTwitch(JsonElement message){
-        var channel=message.GetProperty("channel").GetString()??"";
-        var action=message.GetProperty("action").GetString()??"";
-        try{
-            if(message.GetProperty("browser").GetBoolean()){
-                TwitchPages.Browser(action,channel);
-                if(action=="watch")CloseCompanion();
-                return;
-            }
-            ShowTwitch(channel,action);
-        }catch(Exception){
-            Post(new{type="error",text="Could not open Twitch. Check the channel and default browser."});
-        }
-    }
-    void ShowTwitch(string channel,string action){
-        if(action=="close"){CloseCompanion();return;}
-        _=TwitchPages.Page(action,channel);
-        bool player=action=="watch";
-        if(player && (primary=="" || !ids.TryGetValue("Twitch",out var login) || channel!=login)){
-            Post(new{type="error",text="Open this Twitch channel in Switch first."});return;
-        }
-        var existing=player?companion:account;
-        if(existing is {IsDisposed:false}){
-            if(existing.Channel==channel){
-                if(!player)existing.Navigate(action);
-                if(existing.WindowState==FormWindowState.Minimized)existing.WindowState=FormWindowState.Normal;
-                existing.Activate();
-                return;
-            }
-            existing.Close();
-        }
-        var window=new TwitchWindow(home,channel,action,next=>ShowTwitch(channel,next));
-        if(player){
-            companion=window;
-            window.FormClosed+=(_,_)=>{
-                companion=null;
-                if(!lifetime.IsCancellationRequested)Post(new{type="companion",open=false});
-            };
-            Post(new{type="companion",open=true});
-        }else account=window;
-        if(player){
-            // Keep the native window independently focusable, even on one monitor.
-            var mainScreen=Screen.FromControl(this);
-            var area=(Screen.AllScreens.FirstOrDefault(s=>s.DeviceName!=mainScreen.DeviceName)??mainScreen).WorkingArea;
-            window.StartPosition=FormStartPosition.Manual;
-            window.Size=new Size(Math.Min(window.Width,area.Width),Math.Min(window.Height,area.Height));
-            window.Location=new Point(area.Right-window.Width,area.Top);
-            window.Show();
-        }else window.Show(this);
     }
 }

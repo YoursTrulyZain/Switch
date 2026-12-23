@@ -2,19 +2,19 @@
 
 This experimental build has its own executable, favorites, settings and WebView2 profile. The original Switch installation is independent.
 
-## Test Twitch Drops
+## Automatic Twitch companion
 
-1. Check [Twitch's campaign list](https://www.twitch.tv/drops/campaigns) and choose an eligible live channel. Open it in Switch. Complete any game-account linking in your regular browser.
-2. Select **Drops → Sign in on Twitch**. Sign in directly on Twitch, then close that window. Use **Check inventory** to note your current progress.
-3. Select **Drops → Watch alongside Switch**. Confirm the muted Twitch window is signed in and playing the same channel. Press Play if needed. Leave it playing while you watch in Switch. On a second monitor the window opens there automatically.
-4. Select **Inventory** again after several minutes. Twitch determines credit. Check [Twitch's Drops guide](https://help.twitch.tv/s/article/mission-based-drops?language=en_US) for campaign eligibility. Only Twitch's page can report viewing here. Switch does not submit watch time.
-5. If sign-in or progress fails, enable **Use my browser instead** in Drops. Sign in there and choose **Watch in my browser**. Mute the tab if needed. Use the same browser for inventory and chat. Close browser tabs manually when finished.
+1. Select **Drops → Sign in on Twitch**. Sign in inside Drops Lab. The login window closes once the Twitch navigation bar indicates a signed-in account. Leave **Play in the background after sign-in** checked and **Use my browser instead** off.
+2. Watch a Twitch channel normally. Once playback starts, the muted Twitch player runs behind Switch in the same window. It selects the lowest numeric video resolution offered by the quality menu, preferring the lower frame rate for ties. Startup or ads may temporarily use higher quality. If Twitch does not offer the menu, its default quality can remain active.
+3. Open **Drops** to check playback or select **Show Twitch companion** to inspect the player. **Back to Switch** puts it behind the main view again. **Close companion** stops it for the current stream. Uncheck the background option to keep it off across launches.
+4. For rewards, choose a channel participating in an [active campaign](https://www.twitch.tv/drops/campaigns). Compare **Check inventory** before and after watching. Twitch determines credit. Background playback and signed-in progress are unverified for your account. See [Twitch's Drops guide](https://help.twitch.tv/s/article/mission-based-drops).
+5. If sign-in or progress fails, select **Use my browser instead**. This disables automatic playback. Sign in there and choose **Watch in my browser**. Mute and close that tab manually.
 
-**Chat & points** opens Twitch's own chat. You can also use chat on the full channel page. The built-in Switch chat remains read-only. The Twitch windows share a persistent session under %LOCALAPPDATA%\SwitchDropsLab\TwitchAccount. Sign out through Twitch to end that session. Your normal browser has a separate session.
+The companion uses extra network and decoding resources. Pausing closes the background player and resuming starts it again. Changing channels replaces it. Stopping, switching away from Twitch or reaching the end of a stream closes it. Switch's main playback filters are unchanged.
 
-The companion adds network and decoding load and may show ads in its own window. Switch's existing playback filters still apply to the main view. Stopping playback or changing to a different channel closes the in-app companion. You can also select **Close companion**. The companion is opt-in. The lab's WebView2 is experimental and signed-in credit is unverified.
+**Chat & points** opens Twitch's own chat. The built-in Switch chat remains read-only. The Twitch views share a persistent session under %LOCALAPPDATA%\SwitchDropsLab\TwitchAccount. Sign out through Twitch to end that session. Your normal browser has a separate session.
 
-After building, run `./tests/companion.ps1 -Channel <live_channel>` with a live channel name for a signed-out playback check. It uses a separate test profile and a generated native stream. Run `node tests/player.cjs` with Playwright and Edge installed to check the dialog and playback controls.
+After building and generating the test streams with ./tests/check.ps1, run ./tests/companion.ps1 -Background to check signed-out detection and simulate a local sign-in event while playing a public Twitch channel. Omit -Background for the manual window test. Both use fresh profiles. Set -Channel to another live Twitch login if needed. Run node tests/player.cjs with Playwright and Edge installed for dialog and playback controls.
 
 ## Main player
 

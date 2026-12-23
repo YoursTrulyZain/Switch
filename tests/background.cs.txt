@@ -1,0 +1,54 @@
+using Microsoft.Web.WebView2.WinForms;
+namespace Switch;
+sealed partial class Window {
+    bool probing;
+    async Task CheckControls(){
+        if(probing)return;
+        probing=true;
+        try{
+            var core=ui.CoreWebView2;
+            var native=feeds[0];
+            if(!autoDrops || companion!=null)throw new Exception("No-profile startup");
+            Directory.CreateDirectory(Path.Combine(home,"TwitchAccount"));
+            TryBackground();
+            for(int i=0;i<40 && signedIn==null;i++)await Task.Delay(400);
+            if(signedIn!=false || companion!=null)throw new Exception("Signed-out detection: "+DropsStatus);
+            Log("Signed-out account skipped");
+            SessionChanged(true); // Simulated sign-in. The Twitch site remains signed out.
+            var window=companion??throw new Exception("No automatic player");
+            if(window.TopLevel || !window.Behind || Controls.GetChildIndex(window)<Controls.GetChildIndex(ui))
+                throw new Exception("Companion not behind main UI");
+            var player=window.Controls.OfType<WebView2>().Single();
+            for(int i=0;i<50 && !DropsStatus.Contains("p selected");i++)await Task.Delay(450);
+            Log(DropsStatus);
+            if(player.CoreWebView2?.IsMuted!=true || !DropsStatus.Contains("p selected"))throw new Exception("Missing muted quality selection");
+            async Task<double> Position()=>System.Text.Json.JsonSerializer.Deserialize<double>(await player.CoreWebView2.ExecuteScriptAsync("document.querySelector('video')?.currentTime||0"));
+            var start=await Position();
+            await Task.Delay(4000);
+            if(await Position()<=start)throw new Exception("Twitch video did not advance");
+            Log("Background video advancing, decoded height "+await player.CoreWebView2.ExecuteScriptAsync("document.querySelector('video')?.videoHeight"));
+            await core.ExecuteScriptAsync("$('drops').click();$('watchTwitch').click()");
+            await Task.Delay(350);
+            if(window!=companion || window.Behind)throw new Exception("Reveal failed");
+            window.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<Button>().Single(b=>b.Text=="Back to Switch").PerformClick();
+            if(!window.Behind || native!=feeds[0] || native?.Ready!=true)throw new Exception("Return to background failed");
+            await core.ExecuteScriptAsync("$('pause').click()");
+            await Task.Delay(400);
+            if(companion!=null || !paused)throw new Exception("Still playing on pause");
+            await core.ExecuteScriptAsync("$('pause').click()");
+            await Task.Delay(400);
+            if(companion?.Behind!=true || paused)throw new Exception("No resume");
+            await core.ExecuteScriptAsync("$('drops').click();$('autoDrops').click();$('closeTwitch').click()");
+            await Task.Delay(400);
+            if(autoDrops || companion!=null)throw new Exception("Disable failed");
+            await core.ExecuteScriptAsync("$('drops').click();$('autoDrops').click();$('closeTwitch').click()");
+            await Task.Delay(400);
+            if(companion?.Behind!=true)throw new Exception("Enable failed");
+            await core.ExecuteScriptAsync("$('stop').click()");
+            await Task.Delay(400);
+            if(companion!=null || primary!="")throw new Exception("Stop failed");
+            Log("PASS companion signed-out detection, simulated sign-in, real playback, controls and cleanup");
+        }catch(Exception ex){Log("FAIL "+ex.Message);}
+        finally{Close();}
+    }
+}

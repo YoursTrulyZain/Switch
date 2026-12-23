@@ -123,7 +123,7 @@ sealed partial class Window : Form {
                     links[p]=id;
                 }
                 if(links[selected]=="")return;
-                Stop(keepChannel:links["Twitch"]);
+                Stop(keepChannel:selected=="Twitch"?links["Twitch"]:"");
                 session=m.GetProperty("session").GetInt32();
                 foreach(var pair in links)ids[pair.Key]=pair.Value;
                 primary=selected;
@@ -141,6 +141,12 @@ sealed partial class Window : Form {
                     _=Discover(links,discovery.Token);
                 }
                 break;
+            case "dropsMode":
+                autoDrops=m.GetProperty("enabled").GetBoolean();
+                attempted=false;
+                if(autoDrops)TryBackground();
+                else if(companion?.Automatic==true)CloseCompanion();
+                break;
             case "twitch":OpenTwitch(m);break;
             case "stop":Stop();break;
             case "audio":
@@ -152,6 +158,8 @@ sealed partial class Window : Form {
                 Post(new{type="subtitle",action,text=note,opened=action=="open" && note is not ("Choose an SRT or VTT file" or "Selection cancelled")});break;
             case "pause":
                 paused=!paused;
+                if(paused && companion?.Behind==true){CloseCompanion();attempted=false;}
+                else if(!paused)TryBackground();
                 foreach(var f in feeds)f?.Send("set_property","pause",paused);
                 break;
             case "volume":volume=Math.Clamp(m.GetProperty("value").GetInt32(),0,100);
@@ -199,6 +207,7 @@ sealed partial class Window : Form {
     }
     void Stop(string keepChannel=""){
         if(keepChannel=="" || companion?.Channel!=keepChannel)CloseCompanion();
+        attempted=false;
         discovery?.Cancel();
         discovery?.Dispose();
         discovery=null;
@@ -277,6 +286,8 @@ sealed partial class Window : Form {
             surfaces[next].BringToFront();
             for(int i=0;i<surfaces.Length;i++)if(i!=next)surfaces[i].Visible=false;
             video.BringToFront();video.Visible=video.Width>0;
+            if(companion is {Automatic:true,Behind:false})companion.BringToFront();
+            TryBackground();
             settings.Apply(feeds[next]!);
             feeds[next]?.Send("set_property","volume",volume);
             Log("Playing "+next+" "+video.Bounds);
