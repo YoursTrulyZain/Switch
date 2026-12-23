@@ -1,0 +1,12 @@
+deps/
+cache/
+Switch/
+src/bin/
+src/obj/
+*.user
+*.zip
+!src/uBOL.zip
+*.log
+
+tests/bin/
+tests/obj/

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src wss://irc-ws.chat.twitch.tv https://7tv.io https://api.betterttv.net https://api.frankerfacez.com; img-src 'self' https://cdn.7tv.app https://cdn.betterttv.net https://cdn.frankerfacez.com https://static-cdn.jtvnw.net; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="style.css">
+<body>
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32"><path d="M3 13L9 6H28L23 12H12L7 19ZM29 19L23 26H4L9 20H20L25 13Z" fill="#ad97ff"/></svg>switch</strong>
+<form id="search"><input id="query" autocomplete="off" placeholder="Twitch channel or stream URL" list="saved" required><datalist id="saved"></datalist><button class="accent">Watch</button></form>
+<div id="rail" role="group" aria-label="Saved channels">
+<button id="back" aria-label="Previous saved channels" hidden>‹</button>
+<div id="favorites"></div>
+<button id="forward" aria-label="More saved channels" hidden>›</button>
+</div>
+<button id="save" title="Save or remove this channel">☆ Save</button>
+<button id="pin" title="Always on top">Pin</button>
+<button id="toggle">Chat</button></header>
+<main>
+<section>
+<nav><h2 id="channel">Player</h2>
+<button id="Twitch"><svg viewBox="0 0 24 24"><path fill="#ae83ff" d="M4 1h19v14l-6 6h-5l-4 3v-3H1V6zm2 2v14h5v3l3-3h4l3-3V3z"/><path stroke="#ae83ff" stroke-width="2" d="M12 7v6m5-6v6"/></svg>Twitch</button>
+<button id="YouTube"><svg viewBox="0 0 24 24"><rect fill="#ff4656" x="1" y="5" width="22" height="15" rx="4"/><path fill="white" d="M10 9L16 12.5L10 16Z"/></svg>YouTube</button>
+<button id="Kick"><svg viewBox="0 0 24 24"><path fill="#54ff51" d="M2 2h7v7h3V6h3V2h7v7h-4v6h4v7h-7v-4h-3v-3H9v7H2Z"/></svg>Kick</button>
+<button id="links">Link sources</button></nav>
+<div id="screen"><div id="start">
+<svg width="82" height="74" viewBox="0 0 32 32"><path d="M3 13L9 6H28L23 12H12L7 19ZM29 19L23 26H4L9 20H20L25 13Z" fill="#ad97ff"/></svg>
+<h1 id="headline">What’s on?</h1><p id="hint">Enter a Twitch channel or paste a Twitch, YouTube or Kick link above.</p>
+<button id="retry" class="accent" hidden>Try again</button>
+</div></div>
+<div id="undoBar" hidden><span id="undoMessage" role="status"></span><button id="undo">Undo</button></div>
+<footer aria-label="Playback controls"><button id="pause" aria-label="Pause" title="Pause or resume (Space)">Ⅱ</button><button id="stop" title="Stop" aria-label="Stop">■</button>
+<button id="mute" title="Mute or unmute (M)">Mute</button><input id="volume" type="range" value="65" aria-label="Volume">
+<button id="audio" title="Volume boost and audio settings" aria-controls="settings" aria-expanded="false">Audio</button>
+<span id="status">Ready</span>
+<select id="quality" aria-label="Preferred quality" title="Preferred quality"><option value="best">Best</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select>
+<button id="preferences" aria-label="Settings" aria-expanded="false" aria-controls="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h4m4 0h8M4 12h10m4 0h2M4 19h2m4 0h10"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="19" r="2"/></svg></button>
+<button id="full" title="Fullscreen (F)" aria-label="Fullscreen" aria-pressed="false">⛶</button></footer></section>
+<aside><nav><h2>Stream chat</h2><button id="size">Aa</button><button id="time">Time</button></nav>
+<div id="messages"></div><div id="chatstate">Open a Twitch channel to read chat.</div>
+<div id="meta">Read only · 7TV / BTTV / FFZ</div></aside>
+<div id="settings" role="region" aria-label="Player settings" hidden>
+<div class="line"><h2>Settings</h2><button id="closePrefs" aria-label="Close settings" title="Close settings (Esc)">✕</button></div>
+<div class="line tabs"><button id="tabAudio">Audio</button><button id="tabTheme">Appearance</button><button id="tabMore">More</button></div>
+<div id="paneAudio">
+<div class="line"><label for="gain">Volume boost</label><output id="level" for="gain">0 dB</output></div>
+<input type="range" id="gain" min="-32" max="32" value="0">
+<div class="line scale"><span>−32 dB</span><span>Original</span><span>+32 dB</span></div>
+<div class="line modes"><button id="mono" aria-pressed="false">Mono</button><button id="normalize" aria-pressed="false">Normalize</button><button id="resetAudio">Reset</button></div>
+<p id="audioHint">Audio effects last until you quit Switch.</p>
+<h3>Keyboard shortcuts</h3>
+<dl><dt>Pause or resume</dt><dd>Space</dd><dt>Volume</dt><dd>↑ / ↓</dd><dt>Mute</dt><dd>M</dd><dt>Fullscreen</dt><dd>F</dd><dt>Search</dt><dd>Ctrl K</dd></dl>
+<h3>Hold Alt + Shift</h3>
+<dl><dt>Boost by 1 dB</dt><dd>↑ / ↓</dd><dt>Mono</dt><dd>M</dd><dt>Mute</dt><dd>U</dd><dt>Reset effects</dt><dd>0</dd></dl>
+</div>
+<div id="paneTheme" hidden>
+<div class="line"><h3>Accent color</h3><output id="accentName"></output></div>
+<div id="palette" role="group" aria-label="Accent presets"></div>
+<div class="line custom"><label for="accentPicker">Custom</label><input type="color" id="accentPicker"><input id="accentHex" maxlength="7" autocomplete="off" spellcheck="false" aria-label="Hex color"></div>
+<label class="check"><input type="checkbox" id="amoled">AMOLED black</label>
+<p id="colorHint" role="status"></p>
+<div class="line"><button id="resetTheme">Reset</button><button id="cancelTheme">Cancel</button><button id="saveTheme" class="accent">Save</button></div>
+</div>
+<div id="paneMore" hidden>
+<h3>Web filtering</h3>
+<label class="check"><input type="checkbox" id="shield" disabled>uBlock Origin Lite</label>
+<p id="shieldState" role="status">Checking extension…</p>
+<p>Filters web requests from the interface and chat. Twitch video ad filtering runs separately in Streamlink.</p>
+<h3>Local subtitles</h3>
+<div class="line"><button id="openSubs">Open SRT or VTT</button><button id="showSubs" aria-pressed="true">Hide</button></div>
+<div class="line timing"><button id="earlier">−0.25 s</button><output id="delay">0.00 s</output><button id="later">+0.25 s</button></div>
+<p id="subState" role="status">Open a stream to add subtitles.</p>
+<div id="recentHeading"><h3>Recent channels</h3><button id="clearHistory">Clear</button></div>
+<div id="recentChannels"></div>
+</div>
+</div>
+</main>
+<dialog><form id="edit"><h2>Link simulcasts</h2><p>Only link accounts you know belong to this creator. Switch may use them during a break.</p>
+<label>Twitch<input id="tw" placeholder="Channel name" required></label>
+<label>YouTube<input id="yt" placeholder="@handle or live video URL"></label>
+<label>Kick<input id="ki" placeholder="Channel name"></label>
+<label class="check"><input type="checkbox" id="warm" checked>Keep Twitch and linked backups playing</label>
+<p>Green means live, red means offline or missing. A dashed ring marks an unconfirmed name match. Amber means the check failed. Backups use extra data.</p><p id="error"></p>
+<button class="accent">Save &amp; watch</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+<script src="chat.js"></script><script src="app.js"></script><script src="settings.js"></script></body></html>
