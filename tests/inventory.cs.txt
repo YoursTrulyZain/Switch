@@ -1,0 +1,28 @@
+using Microsoft.Web.WebView2.Core;
+using System.Text.Json;
+using System.Text;
+namespace Switch;
+
+// Only in the disposable companion test host. Inventory stays entirely local.
+internal sealed partial class TwitchWindow {
+    int reads;
+    void InventoryFixture(CoreWebView2 page,string url){
+        var minutes=reads++==0?15:20;
+        var drop=new{id="reward",name="Test item",requiredMinutesWatched=60,self=new{isClaimed=false,currentMinutesWatched=minutes}};
+        var campaign=new{id="event",game=new{name=category},timeBasedDrops=new[]{drop}};
+        var inventory=new{dropCampaignsInProgress=new[]{campaign}};
+        var data=JsonSerializer.Serialize(new[]{new{data=new{currentUser=new{id="demo",inventory}}}});
+        var tracker=new RewardTracker();
+        var list=RewardTracker.Parse(JsonDocument.Parse(data).RootElement);
+        if(tracker.Compare(list,category).State!="flat" || tracker.Compare(list,category).State!="flat"
+            || tracker.Compare(null,category).State!="unknown" || tracker.Compare(list,"other category").State!="none")
+            throw new InvalidOperationException("Wrong inventory comparison");
+        page.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
+        page.WebResourceRequested+=(_,e)=>{
+            var document=e.Request.Uri==url;
+            var response=document?"<html><script>fetch('https://gql.twitch.tv/gql',{method:'POST',body:'{}'})</script></html>":data;
+            var headers="Access-Control-Allow-Origin: *\r\nContent-Type: "+(document?"text/html":"application/json");
+            e.Response=page.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(response)),200,"OK",headers);
+        };
+    }
+}

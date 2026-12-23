@@ -109,7 +109,11 @@ internal sealed partial class TwitchWindow:Form
             core.Settings.IsPasswordAutosaveEnabled=false;
             core.Settings.IsGeneralAutofillEnabled=false;
             core.DownloadStarting+=(_,e)=>e.Cancel=true;
-            core.PermissionRequested+=(_,e)=>e.State=CoreWebView2PermissionState.Deny;
+            core.PermissionRequested+=(_,e)=>{
+                e.SavesInProfile=false;
+                e.State=Companion && e.PermissionKind==CoreWebView2PermissionKind.Autoplay && TwitchPages.Allowed(e.Uri)
+                    ?CoreWebView2PermissionState.Allow:CoreWebView2PermissionState.Deny;
+            };
             core.NewWindowRequested+=(_,e)=>{
                 e.Handled=true;
                 if(TwitchPages.Allowed(e.Uri))core.Navigate(e.Uri);
@@ -132,7 +136,7 @@ internal sealed partial class TwitchWindow:Form
             sound.Enabled=true;
             ready=true;
             Navigate(current);
-            if(Automatic || !Companion)_=Observe(core);
+            _=Observe(core);
         }catch(Exception){
             if(IsDisposed)return;
             status.Text="Twitch view unavailable. Use Open in browser.";

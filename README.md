@@ -16,6 +16,18 @@ The companion uses extra network and decoding resources. Pausing closes the back
 
 After building and generating the test streams with ./tests/check.ps1, run ./tests/companion.ps1 -Background to check signed-out detection and simulate a local sign-in event while playing a public Twitch channel. Omit -Background for the manual window test. Both use fresh profiles. Set -Channel to another live Twitch login if needed. Run node tests/player.cjs with Playwright and Edge installed for dialog and playback controls.
 
+## Reading the Drops indicator
+
+The dot beside Drops is gray when the companion is off, amber while it opens or waits for video, and blue when the video's playback position advances. The background player keeps Twitch's own audio enabled and mutes the entire WebView. Revealing it leaves you in control of the sound.
+
+The percentage is separate from playback. A silent, short-lived page in the same Twitch profile checks inventory about every 90 seconds while signed in and playing. Switch compares Twitch's reported watch minutes for the same reward and game. Hover over Drops or open its menu to see the reward, minutes and most recent change.
+
+- **↑33%** means Twitch reported more watch minutes than at the previous successful check.
+- **33%** means the first reading or no increase on the latest check. **✓100%** means the watch goal was reached. Claim your reward on Twitch.
+- **…** means waiting for a reading, **–** means no matching in-progress watch reward was found and **?** means Switch could not verify progress.
+
+Twitch may delay updates. Inventory is account-wide, so an increase cannot prove which player earned credit. If multiple rewards match, the indicator favors a reward that increased. It never estimates credit from playback time. This depends on the structure of Twitch's inventory data and channel page. External browser tabs cannot be monitored. No inventory data is saved by Switch or sent to another service.
+
 ## Main player
 
 Open **Switch/Switch.DropsLab.exe** with its adjacent folders intact. This is a portable .NET 10 Windows Desktop app using Microsoft Edge WebView2 for a local interface. The video is rendered separately by embedded mpv. No developer keys or sign-in are needed.

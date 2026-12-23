@@ -137,3 +137,11 @@ footer button,footer select{padding:0 10px;min-width:34px;height:34px;justify-co
 #dropsScope{display:block;color:#bcb9cb;line-height:1.55}
 #twitchPanel .check{margin-top:18px}
 @media(max-width:965px){#search{flex-basis:230px}header{gap:5px;padding:10px}#rail{margin:0}}
+#drops{gap:6px}
+#dropsLight{width:8px;height:8px;border-radius:50%;background:#888698;flex:none}
+#drops[data-player=waiting] #dropsLight{background:#ffca65}
+#drops[data-player=playing] #dropsLight{background:#78ceff;box-shadow:0 0 0 3px #78ceff1c}
+#dropsCredit{font-variant-numeric:tabular-nums;font-size:12px;color:#e5deff}
+#dropsCredit:is([data-credit=gain],[data-credit=complete]){color:#68e7b2;font-weight:700}
+#companionStatus{color:#e5deff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:925px){#drops{padding-inline:6px;gap:4px}}

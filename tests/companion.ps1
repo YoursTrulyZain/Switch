@@ -12,8 +12,11 @@ if($Background){
     # Simulate only the local signed-in signal in this disposable test copy.
     # Check real signed-out detection first. The live page remains signed out.
     (Get-Content "$dir/Background.cs" -Raw).Replace('loggedOut=signed==false?', 'if(Automatic && current=="watch")signed=true; loggedOut=signed==false?') | Set-Content "$dir/Background.cs"
+    Copy-Item tests/inventory.cs.txt "$dir/InventoryFixture.cs"
+    (Get-Content "$dir/Inventory.cs" -Raw).Replace('page.Navigate(url);','InventoryFixture(page,url);page.Navigate(url);') | Set-Content "$dir/Inventory.cs"
+    (Get-Content "$dir/CompanionMonitor.cs" -Raw).Replace('TickCount64+90000','TickCount64+1000') | Set-Content "$dir/CompanionMonitor.cs"
     Copy-Item tests/background.cs.txt "$dir/ControlsTest.cs"
-}else{Copy-Item tests/companion.cs.txt "$dir/ControlsTest.cs"}
+}else{Set-Content "$dir/InventoryFixture.cs" "";Copy-Item tests/companion.cs.txt "$dir/ControlsTest.cs"}
 dotnet publish "$dir/Switch.csproj" -p:NuGetAudit=false -o "$dir/out" --ignore-failed-sources
 if($LASTEXITCODE){throw "Probe build failed"}
 Set-Content "$dir/out/test.log" ''

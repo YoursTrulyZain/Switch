@@ -1,5 +1,4 @@
 using Microsoft.Web.WebView2.Core;
-using System.Text.Json;
 namespace Switch;
 
 internal sealed partial class TwitchWindow
@@ -75,13 +74,11 @@ internal sealed partial class TwitchWindow
         bool? previous=null;
         int checks=0,attempts=0,quality=0,loggedOut=0;
         const int fastAttempts=24, maxAttempts=40;
-        double last=-1;
-        string reported="";
         try{
             while(!token.IsCancellationRequested){
                 // Allow extra time when the menu is unavailable during a preroll.
                 bool quick=Behind && quality==0 && attempts<fastAttempts;
-                await Task.Delay(!Companion?2000:quick?650:8000,token);
+                await Task.Delay(!Companion?2000:quick?650:4000,token);
                 var result=await core.ExecuteScriptAsync(SessionScript);
                 token.ThrowIfCancellationRequested();
                 bool? signed=result switch{"true"=>true,"false"=>false,_=>null};
@@ -92,7 +89,7 @@ internal sealed partial class TwitchWindow
                     SessionChanged?.Invoke(signed.Value);
                     token.ThrowIfCancellationRequested();
                 }
-                if(!Automatic){
+                if(!Companion){
                     if(current=="login" && signed==true){Close();return;}
                     continue;
                 }
@@ -101,25 +98,19 @@ internal sealed partial class TwitchWindow
                     else if(++checks>=25){CloseReason="Could not verify sign-in. Try Sign in on Twitch.";Close();return;}
                     continue;
                 }
-                if(!Behind)continue;
-                if(quality==0 && attempts<maxAttempts){
+                if(Behind && quality==0 && attempts<maxAttempts){
                     attempts++;
                     var selected=await core.ExecuteScriptAsync(QualityScript);
                     token.ThrowIfCancellationRequested();
                     int.TryParse(selected,out quality);
-                    if(quality==0 && attempts<fastAttempts)continue;
                 }
-                var state=await core.ExecuteScriptAsync("Array.from(document.querySelectorAll('video')).find(v=>!v.paused && !v.ended)?.currentTime || 0");
-                token.ThrowIfCancellationRequested();
-                var time=JsonSerializer.Deserialize<double>(state);
-                var label=quality>0?$"{quality}p selected":"Quality unconfirmed";
-                var text=time>0 && time>last ? $"Playing in background · {label}" : "Playback unconfirmed. Show the companion to check Twitch.";
-                last=time;
-                if(text!=reported){reported=text;PlaybackChanged?.Invoke(text);}
+                await ObservePlayback(signed==true,quality,token);
             }
         }catch(OperationCanceledException) when(token.IsCancellationRequested){}
         catch(Exception){
-            if(!token.IsCancellationRequested && Automatic)PlaybackChanged?.Invoke("Could not check playback. Show the companion to inspect Twitch.");
+            Playing=false;
+            Progress=null;
+            if(!token.IsCancellationRequested && Companion)PlaybackChanged?.Invoke("Could not check playback. Show the companion to inspect Twitch.");
         }
     }
 }

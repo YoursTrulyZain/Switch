@@ -19,10 +19,21 @@ sealed partial class Window {
             if(window.TopLevel || !window.Behind || Controls.GetChildIndex(window)<Controls.GetChildIndex(ui))
                 throw new Exception("Companion not behind main UI");
             var player=window.Controls.OfType<WebView2>().Single();
-            for(int i=0;i<50 && !DropsStatus.Contains("p selected");i++)await Task.Delay(450);
+            for(int i=0;i<50 && !DropsStatus.Contains("p selected");i++){
+                await Task.Delay(450);
+                if(i%10==9 && player.CoreWebView2!=null)Log("Media "+await player.CoreWebView2.ExecuteScriptAsync(TwitchWindow.MediaScript+"(false)")+" "+window.Progress+" "+DropsStatus);
+            }
             Log(DropsStatus);
             if(player.CoreWebView2?.IsMuted!=true || !DropsStatus.Contains("p selected"))throw new Exception("Missing muted quality selection");
             async Task<double> Position()=>System.Text.Json.JsonSerializer.Deserialize<double>(await player.CoreWebView2.ExecuteScriptAsync("document.querySelector('video')?.currentTime||0"));
+            var sample=await player.CoreWebView2.ExecuteScriptAsync(TwitchWindow.MediaScript+"(false)");
+            Log("Public video state "+sample);
+            if(!window.Playing || !player.CoreWebView2.IsMuted || !sample.Contains("\"Muted\":false"))throw new Exception("Expected WebView mute with player audio enabled");
+            for(int i=0;i<36 && window.Progress?.State!="gain";i++)await Task.Delay(500);
+            Log("Inventory fixture "+window.Progress);
+            if(window.Progress?.State!="gain" || window.Progress.Percent!=33)throw new Exception("Inventory check failed");
+            await Task.Delay(200);
+            if(await core.ExecuteScriptAsync("$('dropsCredit').textContent==='↑33%'")!="true")throw new Exception("Missing progress indicator");
             var start=await Position();
             await Task.Delay(4000);
             if(await Position()<=start)throw new Exception("Twitch video did not advance");

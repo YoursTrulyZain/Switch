@@ -10,7 +10,7 @@ sealed partial class Window
     void ReportDrops(string text){
         DropsStatus=text;
         if(!lifetime.IsCancellationRequested)
-            Post(new{type="companion",open=companion!=null,text});
+            Post(new{type="companion",open=companion!=null,text,playing=companion?.Playing??false,progress=companion?.Progress});
     }
     void SessionChanged(bool signed){
         signedIn=signed;
