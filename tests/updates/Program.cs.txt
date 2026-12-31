@@ -1,0 +1,90 @@
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Switch;
+
+var root=Directory.CreateTempSubdirectory("switch-updates-");
+string PathFor(string name)=>Path.Combine(root.FullName,name);
+static void Assert(bool condition,string name) {
+    if(!condition)throw new Exception(name);
+    Console.WriteLine("PASS "+name);
+}
+static byte[] BuildZip(string app,string? badPath=null) {
+    using var data=new MemoryStream();
+    using(var zip=new ZipArchive(data,ZipArchiveMode.Create,true)){
+        foreach(var file in new[]{app+".exe",app+".deps.json",app+".runtimeconfig.json","ui/index.html","ui/app.js",
+                                  "deps/streamlink-test/bin/streamlink.exe","deps/mpv.exe","deps/yt-dlp.exe"})
+            zip.CreateEntry(app+"/"+file);
+        zip.CreateEntryFromFile(typeof(Releases).Assembly.Location,app+"/"+app+".dll");
+        if(badPath!=null)zip.CreateEntry(badPath);
+    }
+    return data.ToArray();
+}
+try {
+    string app=Releases.App;
+    bool lab=app=="Switch.DropsLab";
+    var zip=args.Length==0?BuildZip(app):File.ReadAllBytes(args.Single());
+    var hash=Convert.ToHexString(SHA256.HashData(zip));
+    using(var package=new ZipArchive(new MemoryStream(zip),ZipArchiveMode.Read))
+        package.GetEntry(app+"/"+app+".dll")!.ExtractToFile(PathFor("version.dll"));
+    string version=System.Reflection.AssemblyName.GetAssemblyName(PathFor("version.dll")).Version!.ToString(3);
+    object Meta(string tag,string product,bool preview=false,bool draft=false)=>new {
+        tag_name=tag,draft,prerelease=preview,body="## What's new\n- Playback fix\n\n## Installation\nDownload...",
+        assets=new[]{new {name=product+"-Windows-x64.zip",digest="sha256:"+hash,id=45,size=zip.Length,state="uploaded"}}
+    };
+    var metadata=JsonSerializer.Serialize(new[]{
+        Meta("v8.0.0","Switch",draft:true),Meta("v9.0.0","Switch",true), Meta("v10.0.0","Switch.DropsLab"),
+        Meta("lab-v7.0.0","Switch.DropsLab",true,true),Meta("lab-v9.0.0","Switch",true),
+        Meta("v"+version,"Switch"),Meta("lab-v"+version,"Switch.DropsLab",true),
+        Meta("v0.0.1","Switch"),Meta("lab-v0.0.1","Switch.DropsLab",true)
+    });
+    using var client=new HttpClient(new Fixture(metadata,zip));
+    var release=await Releases.Latest(client,default)??throw new Exception("No release");
+    Assert(release.Version.ToString()==version && release.Changes.SequenceEqual(new[]{"Playback fix"}),app+" release selection and notes");
+    var other=lab?Meta("v2.0.0","Switch"):Meta("lab-v2.0.0","Switch.DropsLab",true);
+    Assert(Releases.Select(JsonSerializer.SerializeToElement(new[]{other}),app)==null,"wrong channel ignored");
+    await Releases.Prepare(client,release,PathFor("stage"),new Progress<int>(),default);
+    Assert(File.Exists(PathFor("stage/"+app+"/"+app+".exe")),app+" ZIP verified and staged");
+    async Task Reject(Release bad,string name,byte[]? alternate=null) {
+        using var source=new HttpClient(new Fixture(metadata,alternate??zip));
+        if(alternate!=null)bad=bad with {Bytes=alternate.Length,Hash=Convert.ToHexString(SHA256.HashData(alternate))};
+        try{
+            await Releases.Prepare(source,bad,PathFor(name),new Progress<int>(),default);
+            throw new Exception("Accepted "+name);
+        }catch(InvalidDataException){Console.WriteLine("PASS rejected "+name);}
+    }
+    await Reject(release with { Hash=new string('0',64) },"corruption");
+    await Reject(release with { Version=new Version(99,0,0) },"wrong-version");
+    await Reject(release,"traversal",BuildZip(app,app+"/../../outside"));
+    await Reject(release,"wrong-root",BuildZip(lab?"Switch":"Switch.DropsLab"));
+    var target=Directory.CreateDirectory(PathFor("target")).FullName;
+    var source=Directory.CreateDirectory(PathFor("source")).FullName;
+    Directory.CreateDirectory(PathFor("target/deps/streamlink-old"));
+    Directory.CreateDirectory(PathFor("source/deps/streamlink-new"));
+    File.WriteAllText(PathFor("source/deps/streamlink-new/helper"),"new");
+    File.WriteAllText(PathFor("source/app"),"new");
+    File.WriteAllText(PathFor("target/app"),"original");
+    File.WriteAllText(PathFor("target/unrelated"),"keep");
+    try{Installer.Replace(source,target,()=>throw new InvalidOperationException("startup failed"));}
+    catch(InvalidOperationException){}
+    Assert(File.ReadAllText(PathFor("target/app"))=="original" && Directory.Exists(PathFor("target/deps/streamlink-old"))
+        && !Directory.Exists(PathFor("target/deps/streamlink-new")),"restart failure restores old package");
+    Installer.Replace(source,target,()=>{});
+    Assert(File.ReadAllText(PathFor("target/app"))=="new" && File.ReadAllText(PathFor("target/unrelated"))=="keep"
+        && Directory.GetDirectories(PathFor("target/deps"),"streamlink-*").Single().EndsWith("streamlink-new"),
+        "preserve unrelated files and replace playback helpers");
+}finally{root.Delete(true);}
+
+sealed class Fixture(string metadata,byte[] zip):HttpMessageHandler {
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token) {
+        if(request.RequestUri?.Host!="api.github.com")throw new Exception("Unexpected host");
+        HttpContent content=request.RequestUri.PathAndQuery switch {
+            "/repos/YoursTrulyZain/Switch/releases?per_page=100"=>new StringContent(metadata),
+            "/repos/YoursTrulyZain/Switch/releases/assets/45"=>new ByteArrayContent(zip),
+            _=>throw new Exception("Unexpected request")
+        };
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=content});
+    }
+}

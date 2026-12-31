@@ -32,6 +32,16 @@ Twitch may delay updates. Inventory is account-wide, so an increase cannot prove
 
 Open **Switch/Switch.DropsLab.exe** with its adjacent folders intact. This is a portable .NET 10 Windows Desktop app using Microsoft Edge WebView2 for a local interface. The video is rendered separately by embedded mpv. No developer keys or sign-in are needed.
 
+## Window controls and updates
+
+Drag the Switch logo or empty header space to move the window. Double-click there to maximize or restore. The four icons on the right control fullscreen, minimize, maximize or restore, and close. Press **F** to toggle fullscreen or **Esc** to leave it. Playback controls stay at the bottom.
+
+The circular arrow next to Chat opens **Updates**. Switch checks [GitHub Releases](https://github.com/YoursTrulyZain/Switch/releases) on launch and every six hours. An accent dot appears when an update is available. Choose **Download update**, then **Restart & install** when ready to stop playback. Switch verifies the archive size, GitHub SHA-256 digest, package layout and assembly version. It keeps the app profile separate and restores replaced files if installation fails.
+
+Use **Switch-Windows-x64.zip** for stable builds or **Switch.DropsLab-Windows-x64.zip** for the experimental companion. Extract into separate writable folders. Both require Windows x64, the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) and [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). Installation does not require a GitHub account.
+
+Pushes to **main** build stable releases tagged **vX.Y.Z**. Pushes to **codex/twitch-drops** build prereleases tagged **lab-vX.Y.Z**. Each updater stays on its own channel. The workflow tests the ZIP before publishing. Run `dotnet run --project tests/updates/Updates.csproj` locally to check version selection, verification and rollback.
+
 ## Watch
 
 - Type a Twitch login or paste a Twitch channel, Kick channel, YouTube watch link or YouTube @handle/live URL. Select Watch. Save adds a circle beside search. Click a circle to open it, then click Saved to remove it. Scroll with the wheel, a trackpad or the arrows. The selected channel has an accent ring.
@@ -73,4 +83,4 @@ Run `dotnet run --project tests/Discovery.csproj` for discovery parser tests. Ad
 
 - [Original PurpleTV mirror](https://github.com/NyanArchive/PurpleTV/tree/4f99372ae3e140f46c6fbb6b2ee6a5b31bd725e6/app/monolith/src/main/java/tv/purple/monolith/features/proxy) includes a proxy selector, playlist hooks and network interceptors. Its toolchain also patches Android ad classes. This does not identify the configuration on a particular phone.
 - [ReVive AdVolume](https://github.com/alienware377/PurpleTV-ReVive/blob/c5cd16880239e8aa10660562e1ad58bd7ff3d9b9/xposed/app/src/main/java/tv/purple/xp/AdVolume.kt) lowers ad audio. [Twitch Patched](https://github.com/ryykitty/twitch-patched/tree/96813381fae1149b867aa7e94e64b1fcb561fcc6/extensions/twitch/src/main/java/dev/twitchpatches/extension/ads) contains alternate player sources and backup warmup. No Android code was copied.
-- Playback tools are separate upstream binaries from [Streamlink Windows](https://github.com/streamlink/windows-builds/releases/tag/8.6.3-1), [mpv Windows](https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261210) and [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12). See [Streamlink Twitch plugin](https://github.com/streamlink/streamlink/blob/8.6.3/src/streamlink/plugins/twitch.py) for ad detection. These binaries have their own licenses. This build is for local testing.
+- Playback tools are separate upstream binaries from [Streamlink Windows](https://github.com/streamlink/windows-builds/releases/tag/8.6.3-1), [mpv Windows](https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261210) and [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12). See [Streamlink Twitch plugin](https://github.com/streamlink/streamlink/blob/8.6.3/src/streamlink/plugins/twitch.py) for ad detection. These binaries have their own licenses.

@@ -254,7 +254,7 @@ $('full').onclick=()=>{
  send('full');bounds()
 }
 document.onkeydown=e=>{
- if(dialog.open||$('twitchPanel').open)return
+ if(dialog.open||$('updates').open||$('twitchPanel').open)return
  const k=e.key.toLowerCase()
  if(k==='escape'){
   if(!$('settings').hidden)window.closeSettings?.()
@@ -281,12 +281,14 @@ document.onkeydown=e=>{
 }
 function bounds(){
  const r=$('screen').getBoundingClientRect(),d=devicePixelRatio
- send('bounds',{x:r.x*d,y:r.y*d,w:(dialog.open||$('twitchPanel').open)?0:r.width*d,h:r.height*d})
+ send('bounds',{x:r.x*d,y:r.y*d,w:(dialog.open||$('updates').open||$('twitchPanel').open)?0:r.width*d,h:r.height*d})
 }
 new ResizeObserver(bounds).observe($('screen'))
 window.onresize=bounds
 chrome.webview.addEventListener('message',({data:m})=>{
  if(m.type==='companion')return window.twitchState?.(m)
+ if(m.type==='windowState')return window.syncFrame?.(m)
+ if(m.type==='update')return window.syncUpdates?.(m)
  if(m.type==='savedStatus'){
   requested.delete(m.name)
   const b=tiles.get(m.name)

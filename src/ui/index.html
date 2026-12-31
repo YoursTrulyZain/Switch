@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src wss://irc-ws.chat.twitch.tv https://7tv.io https://api.betterttv.net https://api.frankerfacez.com; img-src 'self' https://cdn.7tv.app https://cdn.betterttv.net https://cdn.frankerfacez.com https://static-cdn.jtvnw.net; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="window.css">
 <body>
-<header><strong><svg width="32" height="32" viewBox="0 0 32 32"><path d="M3 13L9 6H28L23 12H12L7 19ZM29 19L23 26H4L9 20H20L25 13Z" fill="#ad97ff"/></svg>switch</strong>
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32"><path d="M3 13L9 6H28L23 12H12L7 19ZM29 19L23 26H4L9 20H20L25 13Z" fill="#ad97ff"/></svg><span>switch</span></strong>
 <form id="search"><input id="query" autocomplete="off" placeholder="Twitch channel or stream URL" list="saved" required><datalist id="saved"></datalist><button class="accent">Watch</button></form>
 <div id="rail" role="group" aria-label="Saved channels">
 <button id="back" aria-label="Previous saved channels" hidden>‹</button>
@@ -12,7 +12,14 @@
 </div>
 <button id="save" title="Save or remove this channel">☆ Save</button>
 <button id="drops" title="Twitch sign-in, Drops and chat" aria-haspopup="dialog">Drops<span id="dropsLight" aria-hidden="true"></span><span id="dropsCredit" aria-hidden="true" hidden></span></button><button id="pin" title="Always on top">Pin</button>
-<button id="toggle">Chat</button></header>
+<button id="toggle" title="Toggle chat (C)">Chat</button>
+<button id="updateButton" title="Updates" aria-label="Updates" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8 8 0 1 0-.5 7M20 4v5h-5M12 8v8m-3-3 3 3 3-3"/></svg></button>
+<div id="caption" role="group" aria-label="Window controls">
+<button id="windowFull" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
+<button id="minimize" aria-label="Minimize" title="Minimize"></button>
+<button id="maximize" aria-label="Maximize" title="Maximize"></button>
+<button id="closeApp" aria-label="Close" title="Close"></button>
+</div></header>
 <main>
 <section>
 <nav><h2 id="channel">Player</h2>
@@ -95,4 +102,13 @@
 <p id="dropsHint"></p>
 <label class="check"><input type="checkbox" id="useBrowser">Use my browser instead</label>
 <small id="dropsScope"></small>
-</dialog><script src="chat.js"></script><script src="app.js"></script><script src="settings.js"></script><script src="drops.js"></script></body></html>
+</dialog><dialog id="updates" aria-labelledby="updateTitle">
+<div class="updateRow"><h2 id="updateTitle">Switch updates</h2><button id="dismissUpdate" aria-label="Close updates">✕</button></div>
+<div id="version"></div>
+<p id="updateText" role="status">Checking GitHub…</p>
+<progress id="download" max="100" hidden aria-label="Download progress"></progress>
+<div id="notes" hidden><h3 id="notesTitle"></h3><ul id="changes" tabindex="0"></ul></div>
+<small>Switch checks GitHub at launch and every six hours. You choose when to download and restart.</small>
+<div class="updateRow"><button id="updateAction" class="accent" disabled>Check now</button></div>
+</dialog>
+<script src="chat.js"></script><script src="app.js"></script><script src="settings.js"></script><script src="drops.js"></script><script src="window.js"></script></body></html>

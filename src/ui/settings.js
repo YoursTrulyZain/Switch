@@ -102,10 +102,11 @@
  function preview(color,amoled){
   $('amoled').checked=amoled
   root.classList.toggle('amoled',amoled)
+  send('frameColor',{black:amoled})
   choose(color)
  }
  function restore(){preview(saved,black)}
- $('amoled').onchange=()=>root.classList.toggle('amoled',$('amoled').checked)
+ $('amoled').onchange=()=>preview($('accentPicker').value,$('amoled').checked)
  $('accentPicker').oninput=()=>choose($('accentPicker').value)
  $('accentHex').oninput=()=>choose('#'+$('accentHex').value.trim().replace(/^#/,''),true)
  $('resetTheme').onclick=()=>preview(presets.Violet,false)

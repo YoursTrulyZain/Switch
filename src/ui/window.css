@@ -1,0 +1,61 @@
+/* As in Frame, let WebView2 route title-bar gestures to Windows. */
+header{
+ flex:none;height:62px;padding:0 0 0 14px;gap:7px;
+ user-select:none;-webkit-app-region:drag;app-region:drag
+}
+header :is(button,#search,#caption),header #rail:has(#favorites button),body:has(dialog[open]) header{
+ -webkit-app-region:no-drag;app-region:no-drag
+}
+header strong{gap:7px;margin-right:10px;flex:none;font-size:23px}
+#search{flex:0 1 clamp(230px,26vw,510px);min-width:190px}
+#caption{display:flex;align-self:stretch;position:relative;margin-left:5px}
+#caption::before{content:"";height:21px;width:1px;background:#ffffff25;align-self:center}
+#caption button,#updateButton{
+ display:grid;place-items:center;border:0;padding:0;background:transparent;
+ color:#e4e2eb;outline-offset:-3px
+}
+#caption button{width:44px;font:10px "Segoe Fluent Icons","Segoe MDL2 Assets";border-radius:0;cursor:default}
+#windowFull svg{width:15px;height:15px;pointer-events:none}
+#minimize::before{content:"\E921"}
+#maximize::before{content:"\E922"}
+#maximize.restored::before{content:"\E923"}
+#closeApp::before{content:"\E8BB"}
+#caption button:hover,#updateButton:hover{background:#ffffff16;color:white}
+#caption button:active{background:#ffffff26}
+#caption #closeApp:hover{background:#c42b1c;color:white}
+#updateButton{width:34px;height:34px;position:relative;flex:none}
+#updateButton svg{width:19px;height:19px}
+#updateButton.available{color:var(--accent)}
+#updateButton.available::after{content:"";position:absolute;top:2px;right:1px;background:var(--accent);border-radius:50%;width:7px;height:7px}
+#updates{width:min(420px,94vw);max-height:90vh}
+.updateRow{display:flex;align-items:center;justify-content:flex-end}
+#dismissUpdate{background:transparent}
+#version{color:var(--accent);font-size:13px}
+#updateText{color:inherit}
+#download{width:100%;accent-color:var(--accent)}
+#notes{background:#ffffff08;border:1px solid #ffffff19;padding:14px;border-radius:12px;margin:12px 0}
+#notesTitle{font-size:14px;margin:0 0 8px}
+#changes{margin:0;padding-left:18px;max-height:25vh;overflow:auto;overflow-wrap:anywhere;line-height:1.5}
+#changes li::marker{color:var(--accent)}
+#updates small{color:#bdbac9;line-height:1.5}
+#updateAction{margin-top:18px}
+#updateAction:disabled{opacity:.55;cursor:wait}
+@media(max-width:1160px){
+ header{gap:5px;padding-left:8px}
+ #caption button{width:38px}
+ #caption{margin-left:0}
+ #rail{margin:0}
+ header>button{padding-inline:8px}
+ #save{min-width:68px}
+}
+@media(max-width:1020px){
+ header strong span{display:none}
+ #search{flex-basis:212px}
+ #caption button{width:34px}
+}
+@media(max-width:890px){
+ #search{flex-basis:190px}
+ #caption button{width:32px}
+ header{gap:4px}
+ #updateButton{width:28px}
+}
