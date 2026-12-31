@@ -1,0 +1,42 @@
+name: Release Switch
+
+on:
+  push:
+    branches: [main, codex/twitch-drops]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: switch-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  portable:
+    if: github.repository == 'YoursTrulyZain/Switch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/twitch-drops')
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '10.0.x'
+      - name: Choose channel version and verify portable package
+        run: |
+          $version = ./packaging/Get-ReleaseVersion.ps1
+          if ($version) {
+            ./packaging/Build-Portable.ps1 -Version $version
+            "SWITCH_VERSION=$version" >> $env:GITHUB_ENV
+          }
+      - name: Publish verified GitHub release
+        if: env.SWITCH_VERSION != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./packaging/Publish-Release.ps1 -Version $env:SWITCH_VERSION

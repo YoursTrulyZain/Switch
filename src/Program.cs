@@ -9,6 +9,10 @@ static class Program {
     [STAThread]
     static void Main(string[] args){
         ApplicationConfiguration.Initialize();
+        if(args is ["--apply-update",var pid,var handshake]){
+            Installer.Run(pid,handshake);
+            return;
+        }
         Application.Run(new Window(args));
     }
 }
@@ -50,7 +54,7 @@ sealed partial class Window : Form {
         MinimumSize=new Size(850,540);
         Size=new Size(1370,825);
         StartPosition=FormStartPosition.CenterScreen;
-        BackColor=Color.Black;
+        BackColor=Color.FromArgb(24,24,31);
         Controls.Add(ui);Controls.Add(video);video.BringToFront();
         foreach(var panel in surfaces){panel.BackColor=Color.Black;panel.Dock=DockStyle.Fill;video.Controls.Add(panel);}
         FormClosing+=(_,_)=>{timer.Stop();lifetime.Cancel();Stop();};
@@ -60,6 +64,8 @@ sealed partial class Window : Form {
                 Directory.CreateDirectory(home);
                 await Shield.EnsureWebView(ui,Path.Combine(home,"WebView"));
                 var core=ui.CoreWebView2;
+                ConfigureFrame(core);
+                if(!Test)new Updates(this,core,home,"https://switch.invalid/index.html").Attach();
                 core.Settings.AreDefaultContextMenusEnabled=false;
                 core.Settings.IsZoomControlEnabled=false;
                 core.Settings.AreDevToolsEnabled=false;
@@ -104,12 +110,15 @@ sealed partial class Window : Form {
                     _=CheckSaved(S("name"),platform,channelId);
                 break;
             case "ready":
+                frameReady=true;
+                lastMaximized=null;
+                SyncFrame();
                 Log("UI ready");
                 if(Test)Post(new{type="test",offline=Fixture,channel=args.Length>1?args[1]:"hasanabi"});
                 break;
             case "bounds":
                 int N(string key)=>(int)Math.Round(m.GetProperty(key).GetDouble());
-                video.Bounds=new Rectangle(N("x"),N("y"),N("w"),N("h"));
+                video.Bounds=new Rectangle(ui.Left+N("x"),ui.Top+N("y"),N("w"),N("h"));
                 video.Visible=current>=0 && N("w")>0;break;
             case "play":
                 var selected=S("source");
@@ -155,10 +164,9 @@ sealed partial class Window : Form {
                 break;
             case "volume":volume=Math.Clamp(m.GetProperty("value").GetInt32(),0,100);
                 if(current>=0)feeds[current]?.Send("set_property","volume",volume);break;
-            case "full":
-                if(!full){var monitor=Screen.FromControl(this).Bounds;oldState=WindowState;oldBounds=oldState==FormWindowState.Normal?Bounds:RestoreBounds;WindowState=FormWindowState.Normal;FormBorderStyle=FormBorderStyle.None;Bounds=monitor;}
-                else{FormBorderStyle=FormBorderStyle.Sizable;Bounds=oldBounds;WindowState=oldState;}
-                full=!full;ui.Focus();break;
+            case "window":WindowCommand(S("action"));break;
+            case "frameColor":BackColor=m.GetProperty("black").GetBoolean()?Color.Black:Color.FromArgb(24,24,31);break;
+            case "full":ToggleFullscreen();break;
             case "pin": TopMost=m.GetProperty("value").GetBoolean();break;
             case "log":
                 Log(S("text"));

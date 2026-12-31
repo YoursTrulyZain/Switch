@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep generated C# outside the parent discovery test project's source tree. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../cache/update-tests/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../cache/update-tests/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

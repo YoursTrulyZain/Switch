@@ -39,6 +39,11 @@ const urls=Object.fromEntries(fs.readFileSync('cache/portraits.txt','utf8').trim
    await page.setViewportSize({width,height:700})
    await page.waitForTimeout(250)
    await page.locator('header').screenshot({path:'cache/header'+width+'.png'})
+   assert(await page.evaluate(()=>{
+    const close=$('closeApp').getBoundingClientRect()
+    return close.right<=innerWidth && close.left>=innerWidth-50 && $('favorites').clientWidth>=44 &&
+     getComputedStyle(document.querySelector('header')).webkitAppRegion==='drag'
+   }))
    assert(await page.locator('#forward').isVisible())
    assert(await page.evaluate(()=>document.querySelector('#toggle').getBoundingClientRect().right<=innerWidth))
   }
